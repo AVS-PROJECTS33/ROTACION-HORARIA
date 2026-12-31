@@ -1,0 +1,502 @@
+visor.html
+100 %
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Turnos">
+  <title>Turnos - Visor</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --checked-bg: rgba(34, 197, 94, 0.14);
+      --checked-text: #64748b;
+      --accent: #38bdf8;
+    }
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-hover: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --checked-bg: rgba(22, 163, 74, 0.10);
+      --checked-text: #94a3b8;
+      --accent: #0284c7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+    .meta h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: 0.3px; }
+    .meta .sub { font-size: 0.85rem; color: var(--muted); margin-top: 3px; }
+    .stats { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .pill {
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-hover);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn:active { transform: scale(0.97); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+    .task-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    }
+    .task-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.4px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+    }
+    .task-count {
+      font-size: 0.82rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 800;
+      background: rgba(0, 0, 0, 0.18);
+    }
+    .people-list { display: flex; flex-direction: column; }
+    .person-row {
+      width: 100%;
+      text-align: left;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      padding: 14px 14px;
+      font-size: 1.08rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background 0.15s, color 0.15s;
+    }
+    .person-row:last-child { border-bottom: none; }
+    .person-row:hover { background: var(--surface-hover); }
+    .check-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: transparent;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+    .person-name { flex: 1; text-transform: capitalize; }
+    .half-badge {
+      font-size: 0.74rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.2);
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .person-row.checked {
+      background: var(--checked-bg);
+      color: var(--checked-text);
+    }
+    .person-row.checked .person-name {
+      text-decoration: line-through;
+      text-decoration-thickness: 2.5px;
+      opacity: 0.72;
+    }
+    .person-row.checked .check-box {
+      background: #22c55e;
+      border-color: #22c55e;
+      color: #ffffff;
+    }
+    .state-box {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 28px 22px;
+      text-align: center;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .state-box h2 { color: var(--text); font-size: 1.15rem; margin-bottom: 8px; }
+    .url-chip {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid #22c55e;
+      color: #4ade80;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      word-break: break-all;
+    }
+    @media print {
+      body { background: #ffffff !important; color: #000000 !important; padding: 8px; }
+      .no-print { display: none !important; }
+      .task-card { break-inside: avoid; box-shadow: none; border: 1px solid #999; }
+      .task-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="meta">
+        <h1 id="pageTitle">Visor de Turnos</h1>
+        <div class="sub" id="pageSub">Pulsa encima de un nombre para tacharlo</div>
+      </div>
+      <div class="stats">
+        <span class="pill" id="counterPill">0 / 0 tachados</span>
+        <button type="button" class="btn no-print" id="btnReset">Desmarcar todos</button>
+        <button type="button" class="btn no-print" id="btnTheme">☀️ Claro</button>
+        <button type="button" class="btn no-print" id="btnPrint">🖨️ Imprimir</button>
+      </div>
+    </header>
+    <main class="grid" id="cardsGrid"></main>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+
+  const TASK_STYLES = {
+    'BLOQ.REV':       { bg: '#29C7FF', fg: '#000000' },
+    'C. CADENA':      { bg: '#B4C7E7', fg: '#000000' },
+    'CADENA':         { bg: '#92D050', fg: '#000000' },
+    'COMITÉ':         { bg: '#F4B183', fg: '#000000' },
+    'DESCA/PICA':     { bg: '#00863D', fg: '#FFFFFF' },
+    'DEVOLUCIONES':   { bg: '#FF00FF', fg: '#FFFFFF' },
+    'DEVOLUCIÓN':     { bg: '#C5E0B4', fg: '#000000' },
+    'EMPAQ':          { bg: '#FFFFFF', fg: '#000000' },
+    'ENFERMERÍA':     { bg: '#CC00CC', fg: '#FFFFFF' },
+    'EVACUAR':        { bg: '#CC99FF', fg: '#000000' },
+    'EXPEDICIONES':   { bg: '#806000', fg: '#FFFFFF' },
+    'FORMACIÓN':      { bg: '#F8CBAD', fg: '#000000' },
+    'GESTORÍA':       { bg: '#D9D9D9', fg: '#000000' },
+    'INAUGURACIÓN':   { bg: '#00FF00', fg: '#000000' },
+    'INDUCCIÓN':      { bg: '#FFFF00', fg: '#000000' },
+    'MICRO-INVENT':   { bg: '#680000', fg: '#FFFFFF' },
+    'MSR':            { bg: '#FFC000', fg: '#000000' },
+    'MÉDICO':         { bg: '#57D6D9', fg: '#000000' },
+    'NIPONA':         { bg: '#66FF33', fg: '#000000' },
+    'PAQUETERÍA':     { bg: '#2E75B6', fg: '#FFFFFF' },
+    'PERCHA EN CAJA': { bg: '#E20000', fg: '#FFFFFF' },
+    'PICK':           { bg: '#C55A11', fg: '#FFFFFF' },
+    'PICOS':          { bg: '#002060', fg: '#FFFFFF' },
+    'RECHAZO':        { bg: '#00CCFF', fg: '#000000' },
+    'RECICLADO':      { bg: '#806000', fg: '#FFFFFF' },
+    'REOPERAR':       { bg: '#A9D18E', fg: '#000000' },
+    'ROTURAS':        { bg: '#FF6699', fg: '#FFFFFF' },
+    'SHIPPING':       { bg: '#00B0F0', fg: '#000000' },
+    'SOBRANTE':       { bg: '#4472C4', fg: '#FFFFFF' },
+    'SOBRES':         { bg: '#808000', fg: '#FFFFFF' },
+    'DESAYUNO':       { bg: '#BDD7EE', fg: '#000000' }
+  };
+
+  function normalizeText(str) {
+    return String(str || '')
+      .trim()
+      .toUpperCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/\s+/g, ' ');
+  }
+
+  const NORMALIZED_MAP = {};
+  for (const [k, v] of Object.entries(TASK_STYLES)) {
+    NORMALIZED_MAP[normalizeText(k)] = { canonical: k, ...v };
+  }
+  NORMALIZED_MAP['DESCA-PICA'] = { canonical: 'DESCA/PICA', ...TASK_STYLES['DESCA/PICA'] };
+
+  function getTaskStyle(rawTask) {
+    const clean = String(rawTask || '').trim().toUpperCase();
+    const norm = normalizeText(clean);
+    if (NORMALIZED_MAP[norm]) return NORMALIZED_MAP[norm];
+    for (const [k, v] of Object.entries(NORMALIZED_MAP)) {
+      if (norm.includes(k) && k.length >= 3) return { canonical: clean, bg: v.bg, fg: v.fg };
+    }
+    return { canonical: clean, bg: '#64748B', fg: '#FFFFFF' };
+  }
+
+  function simpleHash(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(36);
+  }
+
+  function decodePayload(rawHash) {
+    let token = String(rawHash || '').replace(/^#/, '').trim();
+    if (!token) return null;
+    if (token.startsWith('p.')) token = token.slice(2);
+    // Base64URL -> Base64 estándar
+    let b64 = token.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4 !== 0) b64 += '=';
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const json = new TextDecoder('utf-8').decode(bytes);
+    return JSON.parse(json);
+  }
+
+  // Generar icono Apple Touch dinámicamente para iPad
+  try {
+    const c = document.createElement('canvas');
+    c.width = 180; c.height = 180;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, 180, 180);
+    ctx.fillStyle = '#FFFF00'; ctx.fillRect(28, 30, 124, 30);
+    ctx.fillStyle = '#00863D'; ctx.fillRect(28, 75, 124, 30);
+    ctx.fillStyle = '#FFC000'; ctx.fillRect(28, 120, 124, 30);
+    const link = document.createElement('link');
+    link.rel = 'apple-touch-icon';
+    link.href = c.toDataURL('image/png');
+    document.head.appendChild(link);
+  } catch (e) {}
+
+  const pageTitle = document.getElementById('pageTitle');
+  const pageSub = document.getElementById('pageSub');
+  const counterPill = document.getElementById('counterPill');
+  const cardsGrid = document.getElementById('cardsGrid');
+  const btnReset = document.getElementById('btnReset');
+  const btnTheme = document.getElementById('btnTheme');
+  const btnPrint = document.getElementById('btnPrint');
+
+  // Tema guardado
+  try {
+    const savedTheme = localStorage.getItem('turnos_visor_theme');
+    if (savedTheme === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light');
+      btnTheme.textContent = '🌙 Oscuro';
+    }
+  } catch (e) {}
+
+  btnTheme.addEventListener('click', () => {
+    const root = document.documentElement;
+    const isDark = root.getAttribute('data-theme') !== 'light';
+    const next = isDark ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    btnTheme.textContent = isDark ? '🌙 Oscuro' : '☀️ Claro';
+    try { localStorage.setItem('turnos_visor_theme', next); } catch (e) {}
+  });
+
+  btnPrint.addEventListener('click', () => window.print());
+
+  function renderFromHash() {
+    cardsGrid.innerHTML = '';
+    const rawHash = location.hash || '';
+
+    if (!rawHash || rawHash === '#') {
+      const cleanUrl = location.href.split('#')[0];
+      pageTitle.textContent = 'Visor de Turnos listo';
+      pageSub.textContent = 'Sin datos en el enlace';
+      counterPill.textContent = 'Listo';
+      const box = document.createElement('div');
+      box.className = 'state-box';
+      box.innerHTML = `
+        <h2>✅ Visor publicado correctamente</h2>
+        <p>Copia esta dirección y pégala una sola vez en la extensión de Edge (campo <strong>URL de tu visor.html</strong>):</p>
+        <div class="url-chip">${cleanUrl.replace(/</g, '&lt;')}</div>
+        <p style="margin-top:12px;font-size:0.85rem;">Después, cada vez que pulses <strong>🔗 Copiar enlace Teams</strong> en Edge, el enlace abrirá aquí los turnos listos para tachar.</p>
+      `;
+      cardsGrid.appendChild(box);
+      return;
+    }
+
+    let payload;
+    try {
+      payload = decodePayload(rawHash);
+    } catch (e) {
+      pageTitle.textContent = 'Enlace incompleto';
+      pageSub.textContent = 'No se pudieron leer los datos de la URL';
+      counterPill.textContent = 'Error';
+      const box = document.createElement('div');
+      box.className = 'state-box';
+      box.innerHTML = '<h2>⚠️ El enlace parece cortado o inválido</h2><p>Vuelve a generarlo desde la extensión de Edge con <strong>🔗 Copiar enlace Teams</strong>.</p>';
+      cardsGrid.appendChild(box);
+      return;
+    }
+
+    const sheetName = payload.s || 'EXCEL';
+    const hourLabel = payload.h || '';
+    const generatedAt = payload.t || '';
+    const groups = Array.isArray(payload.g) ? payload.g : [];
+
+    const titleStr = `${sheetName} · ${hourLabel}`;
+    document.title = `Turnos - ${titleStr}`;
+    pageTitle.textContent = titleStr;
+    pageSub.textContent = `${generatedAt ? 'Generado: ' + generatedAt + ' · ' : ''}Pulsa encima de un nombre para tacharlo`;
+
+    const storageKey = `turnos_v_${simpleHash(rawHash)}`;
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(storageKey) || '{}'); } catch (e) {}
+
+    if (groups.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'state-box';
+      empty.innerHTML = `<h2>Sin asignaciones</h2><p>No hay nadie apuntado en la franja <strong>${hourLabel.replace(/</g, '&lt;')}</strong>.</p>`;
+      cardsGrid.appendChild(empty);
+      counterPill.textContent = '0 / 0 tachados';
+      return;
+    }
+
+    const allRows = [];
+
+    function updateCounter() {
+      const done = allRows.filter(r => r.classList.contains('checked')).length;
+      counterPill.textContent = `${done} / ${allRows.length} tachados`;
+    }
+
+    groups.forEach((grp, gi) => {
+      const taskName = Array.isArray(grp) ? grp[0] : (grp.task || '');
+      const rawPeople = Array.isArray(grp) ? (grp[1] || []) : (grp.people || []);
+      const style = getTaskStyle(taskName);
+
+      const card = document.createElement('section');
+      card.className = 'task-card';
+
+      const header = document.createElement('header');
+      header.className = 'task-header';
+      header.style.background = style.bg;
+      header.style.color = style.fg;
+
+      const titleSpan = document.createElement('span');
+      titleSpan.textContent = style.canonical;
+
+      const countSpan = document.createElement('span');
+      countSpan.className = 'task-count';
+      countSpan.style.color = style.fg;
+      countSpan.textContent = String(rawPeople.length);
+
+      header.appendChild(titleSpan);
+      header.appendChild(countSpan);
+
+      const list = document.createElement('div');
+      list.className = 'people-list';
+
+      rawPeople.forEach((entry, pi) => {
+        const pName = Array.isArray(entry) ? entry[0] : (typeof entry === 'string' ? entry : (entry.name || ''));
+        const halfTag = Array.isArray(entry) ? (entry[1] || '') : (typeof entry === 'object' ? (entry.halfTag || '') : '');
+        const itemId = `i_${gi}_${pi}_${normalizeText(pName).replace(/\s+/g, '_')}`;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'person-row';
+        if (saved[itemId]) btn.classList.add('checked');
+
+        const box = document.createElement('span');
+        box.className = 'check-box';
+        box.setAttribute('aria-hidden', 'true');
+        box.textContent = '✓';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'person-name';
+        nameSpan.textContent = pName;
+
+        btn.appendChild(box);
+        btn.appendChild(nameSpan);
+
+        if (halfTag) {
+          const half = document.createElement('span');
+          half.className = 'half-badge';
+          half.textContent = halfTag;
+          btn.appendChild(half);
+        }
+
+        btn.addEventListener('click', () => {
+          btn.classList.toggle('checked');
+          if (btn.classList.contains('checked')) saved[itemId] = true;
+          else delete saved[itemId];
+          try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch (e) {}
+          updateCounter();
+        });
+
+        allRows.push(btn);
+        list.appendChild(btn);
+      });
+
+      card.appendChild(header);
+      card.appendChild(list);
+      cardsGrid.appendChild(card);
+    });
+
+    updateCounter();
+
+    btnReset.onclick = () => {
+      if (!allRows.some(r => r.classList.contains('checked'))) return;
+      allRows.forEach(r => r.classList.remove('checked'));
+      saved = {};
+      try { localStorage.removeItem(storageKey); } catch (e) {}
+      updateCounter();
+    };
+  }
+
+  window.addEventListener('hashchange', renderFromHash);
+  renderFromHash();
+})();
+</script>
+</body>
+</html>
+Mostrando visor.html.
